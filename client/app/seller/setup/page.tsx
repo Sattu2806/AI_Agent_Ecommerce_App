@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/card";
 import { setupStore } from "@/lib/seller";
 import { getToken } from "@/lib/auth";
-// import { StoreSetupChat } from "@/components/seller/store-setup-chat";
+import { StoreSetupChat } from "@/components/seller/store-setup-chat";
 
 type SetupView = "form" | "ai";
 
@@ -65,8 +65,10 @@ export default function SellerSetupPage() {
         </Button>
 
         {view === "ai" ? (
-        //   <StoreSetupChat onBackToForm={() => setView("form")} />
-        <></>
+          <StoreSetupChat
+            onBackToForm={() => setView("form")}
+            className="h-[560px] overflow-hidden rounded-xl border shadow-sm"
+          />
         ) : (
           <Card>
             <CardHeader>

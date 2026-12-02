@@ -34,8 +34,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { fetchSellerDashboard, type SellerDashboard } from "@/lib/seller";
-// import { updateOrderStatusAsSeller } from "@/lib/orders";
-// import { useChatSidebar } from "@/contexts/chat-sidebar-context";
+import { updateOrderStatusAsSeller } from "@/lib/orders";
+import { useChatSidebar } from "@/contexts/chat-sidebar-context";
+import { SELLER_UPDATED_EVENT } from "@/lib/seller";
+import { clearToken } from "@/lib/auth";
+import { useRouter } from "next/navigation";
 
 const statusVariants: Record<string, "secondary" | "default" | "outline" | "destructive"> = {
   pending: "secondary",
@@ -53,20 +56,27 @@ type SellerDashboardContentProps = {
 };
 
 export function SellerDashboardContent({ sellerId }: SellerDashboardContentProps) {
-//   const { openStoreSetup } = useChatSidebar();
+  const { openStoreSetup } = useChatSidebar();
+  const router = useRouter();
   const [data, setData] = useState<SellerDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-//   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchSellerDashboard()
-      .then((d) => {
-        setData(d ?? null);
-        if (!d) setError("Failed to load dashboard");
-      })
-      .catch(() => setError("Failed to load dashboard"))
-      .finally(() => setLoading(false));
+    function load() {
+      fetchSellerDashboard()
+        .then((d) => {
+          setData(d ?? null);
+          setError(d ? null : "Failed to load dashboard");
+        })
+        .catch(() => setError("Failed to load dashboard"))
+        .finally(() => setLoading(false));
+    }
+    load();
+    // Refresh after "Store setup with AI" saves changes.
+    window.addEventListener(SELLER_UPDATED_EVENT, load);
+    return () => window.removeEventListener(SELLER_UPDATED_EVENT, load);
   }, []);
 
   if (loading) {
@@ -161,10 +171,10 @@ export function SellerDashboardContent({ sellerId }: SellerDashboardContentProps
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>{seller.storeName}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {/* <DropdownMenuItem onClick={openStoreSetup} className="gap-2">
+                <DropdownMenuItem onClick={openStoreSetup} className="gap-2">
                   <Sparkles className="size-4" />
                   Update store with AI
-                </DropdownMenuItem> */}
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href={`/seller/${sellerId}/profile`}>Profile</Link>
                 </DropdownMenuItem>
@@ -177,7 +187,13 @@ export function SellerDashboardContent({ sellerId }: SellerDashboardContentProps
                     Account profile
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive">
+                <DropdownMenuItem
+                  className="text-destructive"
+                  onClick={() => {
+                    clearToken();
+                    router.push("/sign-in");
+                  }}
+                >
                   Log out
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -251,7 +267,7 @@ export function SellerDashboardContent({ sellerId }: SellerDashboardContentProps
                           >
                             {order.status}
                           </Badge>
-                          {/* <DropdownMenu>
+                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button
                                 variant="ghost"
@@ -294,7 +310,7 @@ export function SellerDashboardContent({ sellerId }: SellerDashboardContentProps
                                 )
                               )}
                             </DropdownMenuContent>
-                          </DropdownMenu> */}
+                          </DropdownMenu>
                         </div>
                       </div>
                     </div>

@@ -65,7 +65,11 @@ export async function fetchSellerMe(): Promise<Seller | null> {
   return data.seller ?? null;
 }
 
-export async function setupStore(storeName: string, description?: string): Promise<Seller> {
+export async function setupStore(
+  storeName: string,
+  description?: string,
+  extra?: { contactEmail?: string; returnPolicy?: string }
+): Promise<Seller> {
   const token = getToken();
   if (!token) throw new Error("Not authenticated");
   const res = await fetch(`${API_URL}/api/seller/setup`, {
@@ -74,7 +78,12 @@ export async function setupStore(storeName: string, description?: string): Promi
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ storeName, description: description || undefined }),
+    body: JSON.stringify({
+      storeName,
+      description: description || undefined,
+      contactEmail: extra?.contactEmail || undefined,
+      returnPolicy: extra?.returnPolicy || undefined,
+    }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ?? "Failed to set up store");
@@ -162,3 +171,6 @@ export async function updateProduct(
   if (!res.ok) throw new Error(data.error ?? "Failed to update product");
   return data.product;
 }
+
+/** Fired after the store profile changes so open dashboards can refresh. */
+export const SELLER_UPDATED_EVENT = "seller-updated";

@@ -31,7 +31,8 @@ export function SignInForm() {
     const error = searchParams.get("error");
     if (error) {
       setSubmitError(OAUTH_ERROR_MESSAGES[error] ?? "Sign-in failed. Please try again.");
-      router.replace("/sign-in", { scroll: false });
+      const redirect = searchParams.get("redirect");
+      router.replace(redirect ? `/sign-in?redirect=${encodeURIComponent(redirect)}` : "/sign-in", { scroll: false });
     }
   }, [searchParams, router]);
 
@@ -49,7 +50,9 @@ export function SignInForm() {
     try {
       const { token } = await login(data.email, data.password);
       setToken(token);
-      router.push("/");
+      const redirect = searchParams.get("redirect");
+      // Only allow internal paths (prevents open redirects).
+      router.push(redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/");
       router.refresh();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Sign in failed");

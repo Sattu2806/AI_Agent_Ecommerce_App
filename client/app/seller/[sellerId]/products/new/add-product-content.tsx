@@ -27,7 +27,8 @@ import {
 import { addProductSchema, type AddProductInput } from "@/lib/product-schemas";
 import { PRODUCT_CATEGORIES } from "@/lib/store/products";
 import { createProduct } from "@/lib/seller";
-// import { MakeProductAIDialog } from "@/components/seller/make-product-ai-dialog";
+import { MakeProductAIDialog } from "@/components/seller/make-product-ai-dialog";
+import type { GeneratedProduct } from "@/lib/ai";
 import { uploadImage } from "@/lib/upload";
 
 type View = "form" | "success";
@@ -76,19 +77,20 @@ export function AddProductContent({ sellerId }: { sellerId: string }) {
     }
   }
 
-//   function handleAIResult(result: {
-//     title: string;
-//     description: string;
-//     imageUrls: string[];
-//   }) {
-//     setValue("title", result.title);
-//     setValue("description", result.description);
-//     if (result.imageUrls.length > 0) {
-//       setValue("imageUrl", result.imageUrls[0]);
-//       setImagePreviewUrl(result.imageUrls[0]);
-//       setImageUrlsExtra([...result.imageUrls]);
-//     }
-//   }
+  function handleAIResult(result: GeneratedProduct) {
+    setValue("title", result.title, { shouldValidate: true });
+    setValue("description", result.description, { shouldValidate: true });
+    if (PRODUCT_CATEGORIES.some((c) => c.value === result.category)) {
+      setValue("category", result.category as AddProductInput["category"]);
+    }
+    if (typeof result.price === "number") setValue("price", result.price);
+    if (result.imageUrls.length > 0) {
+      setValue("imageUrl", result.imageUrls[0]);
+      setImagePreviewUrl(result.imageUrls[0]);
+      setImageUrlsExtra([...result.imageUrls]);
+    }
+    setSubmitError(result.warnings.length > 0 ? result.warnings.join(" ") : "");
+  }
 
   function removeExtraImage(index: number) {
     setImageUrlsExtra((prev) => {
@@ -453,11 +455,11 @@ export function AddProductContent({ sellerId }: { sellerId: string }) {
         </Card>
       </div>
 
-      {/* <MakeProductAIDialog
+      <MakeProductAIDialog
         open={aiDialogOpen}
         onClose={() => setAiDialogOpen(false)}
         onResult={handleAIResult}
-      /> */}
+      />
     </div>
   );
 }

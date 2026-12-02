@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { StoreHeader } from "@/components/layout/store-header";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import {
@@ -24,7 +25,9 @@ export default function SignInPage() {
               Enter your email and password to sign in to your account
             </CardDescription>
           </CardHeader>
-          <SignInForm />
+          <Suspense>
+            <SignInForm />
+          </Suspense>
         </Card>
       </main>
     </div>
