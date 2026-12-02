@@ -111,7 +111,13 @@ export async function setupStore(req: AuthRequest, res: Response) {
     return;
   }
 
-  const body = req.body as { storeName?: string; description?: string };
+  const body = req.body as {
+    storeName?: string;
+    description?: string;
+    contactEmail?: string;
+    returnPolicy?: string;
+  };
+  const optional = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
   const storeName =
     typeof body.storeName === "string" ? body.storeName.trim() : "";
   const description =
@@ -136,7 +142,9 @@ export async function setupStore(req: AuthRequest, res: Response) {
     data: {
       userId: payload.userId,
       storeName,
-      description: description ?? undefined,
+      description: description || undefined,
+      contactEmail: optional(body.contactEmail),
+      returnPolicy: optional(body.returnPolicy),
     },
     select: sellerSelect,
   });

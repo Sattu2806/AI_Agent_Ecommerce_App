@@ -26,4 +26,21 @@ export const env = {
   cloudinaryApiKey: getEnvOptional("CLOUDINARY_API_KEY"),
   cloudinaryApiSecret: getEnvOptional("CLOUDINARY_API_SECRET"),
   cloudinaryUploadPreset: getEnvOptional("CLOUDINARY_UPLOAD_PRESET"),
+
+  // Azure OpenAI (chat + vision, embeddings, image generation)
+  azureOpenAIEndpoint: getEnvOptional("AZURE_OPENAI_ENDPOINT"),
+  azureOpenAIApiKey: getEnvOptional("AZURE_OPENAI_API_KEY"),
+  azureOpenAIApiVersion:
+    getEnvOptional("AZURE_OPENAI_API_VERSION") ?? "2025-04-01-preview",
+  azureOpenAIChatDeployment: getEnvOptional("AZURE_OPENAI_CHAT_DEPLOYMENT"),
+  azureOpenAIEmbeddingDeployment: getEnvOptional("AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
+  azureOpenAIImageDeployment: getEnvOptional("AZURE_OPENAI_IMAGE_DEPLOYMENT"),
+
+  // Pinecone (vector search)
+  pineconeApiKey: getEnvOptional("PINECONE_API_KEY"),
+  pineconeIndex: getEnvOptional("PINECONE_INDEX") ?? "ai-commerce-products",
+
+  // Stripe (checkout)
+  stripeSecretKey: getEnvOptional("STRIPE_SECRET_KEY"),
+  stripeWebhookSecret: getEnvOptional("STRIPE_WEBHOOK_SECRET"),
 } as const;

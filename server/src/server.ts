@@ -1,6 +1,7 @@
 import "dotenv/config"
 import app from "./app.js";
+import { env } from "./config/env.js";
 
-app.listen(3001, () =>{
-    console.log("Server is running 3001")
+app.listen(env.port, () =>{
+    console.log(`Server is running ${env.port}`)
 })
