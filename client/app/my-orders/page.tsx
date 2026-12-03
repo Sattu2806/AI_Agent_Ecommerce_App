@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Package, ShoppingBag } from "lucide-react";
 import { StoreHeader } from "@/components/layout/store-header";
+import { StoreFooter } from "@/components/layout/store-footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getToken } from "@/lib/auth";
@@ -126,6 +127,7 @@ export default function MyOrdersPage() {
           </div>
         )}
       </main>
+      <StoreFooter />
     </div>
   );
 }

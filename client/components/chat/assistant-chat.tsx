@@ -62,12 +62,18 @@ export function AssistantChat({ onClose }: { onClose?: () => void }) {
       onSend={send}
       onClose={onClose}
       emptyState={
-        <div className="px-4 pt-8 text-center">
-          <p className="text-sm text-muted-foreground">Ask anything about our products or what customers think.</p>
-          <p className="mt-2 text-xs text-muted-foreground/80">
-            Try: &ldquo;What shoes do you have under $30?&rdquo; or &ldquo;What do people say about quality?&rdquo;
+        <div className="px-4 pt-6 text-center">
+          <p className="text-lg font-semibold">Hi! How can I help? 👋</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            I can find products, compare prices, summarize reviews, open pages and add things to your cart.
+            Type or tap the mic.
           </p>
         </div>
+      }
+      suggestions={
+        productId
+          ? ["What do customers say about this?", "Is this good value for money?", "Add this to my cart"]
+          : ["Show me running shoes", "What's popular right now?", "Find something under $50"]
       }
     />
   );

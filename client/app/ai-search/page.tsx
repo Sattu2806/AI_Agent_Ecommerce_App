@@ -3,8 +3,10 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ImageIcon, Loader2, Search, Sparkles, X } from "lucide-react";
+import { ImageIcon, Loader2, Search, Sparkles, Upload, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { StoreHeader } from "@/components/layout/store-header";
+import { StoreFooter } from "@/components/layout/store-footer";
 import { ProductCard } from "@/components/store/product-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +26,7 @@ function AISearchContent() {
   const [imageDescription, setImageDescription] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const ranInitial = useRef(false);
 
@@ -67,12 +70,17 @@ function AISearchContent() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">AI Search</h1>
-        <p className="text-sm text-muted-foreground">Search by text or upload an image to find similar products.</p>
+      <div className="text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-100 to-indigo-100 px-3 py-1 text-xs font-medium text-violet-700">
+          <Sparkles className="size-3.5" /> Powered by AI vision + semantic search
+        </span>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">AI Search</h1>
+        <p className="mt-2 text-muted-foreground">
+          Describe what you want in your own words, or show us a photo. We&apos;ll find the closest matches.
+        </p>
       </div>
 
-      <form onSubmit={run} className="space-y-4 rounded-2xl border bg-card p-5 shadow-xs">
+      <form onSubmit={run} className="space-y-5 rounded-3xl border bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap gap-4">
           <div className="min-w-60 flex-1 space-y-1.5">
             <label htmlFor="q" className="text-sm font-medium">
@@ -106,69 +114,123 @@ function AISearchContent() {
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <span className="text-sm font-medium">Image (optional)</span>
-          <p className="text-xs text-muted-foreground">
-            Paste an image URL or upload a file. Image will be described by AI and used to find similar products.
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              value={imageUrl}
-              onChange={(e) => {
-                setImageUrl(e.target.value);
-                if (e.target.value) setFile(null);
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0] ?? null;
+              setFile(f);
+              if (f) setImageUrl("");
+            }}
+          />
+          {preview || imageUrl ? (
+            <div className="flex items-center gap-4 rounded-2xl border bg-muted/30 p-3">
+              <div className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={preview ?? imageUrl}
+                  alt="Search image"
+                  className="size-24 rounded-xl border bg-white object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFile(null);
+                    setImageUrl("");
+                    if (fileRef.current) fileRef.current.value = "";
+                  }}
+                  className="absolute -right-2 -top-2 rounded-full bg-foreground p-1 text-background"
+                  aria-label="Remove image"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+              <div className="min-w-0 text-sm">
+                <p className="font-medium">{file ? file.name : "Image from URL"}</p>
+                <p className="text-muted-foreground">AI will describe this image and find similar products.</p>
+                {file && (
+                  <button
+                    type="button"
+                    className="mt-1 text-xs font-medium underline"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    Change image
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
               }}
-              placeholder="https://example.com/image.jpg"
-              className="min-w-60 flex-1"
-              disabled={!!file}
-            />
-            <span className="text-xs text-muted-foreground">or</span>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0] ?? null;
-                setFile(f);
-                if (f) setImageUrl("");
-              }}
-            />
-            <Button type="button" variant="outline" className="gap-2" onClick={() => fileRef.current?.click()}>
-              <ImageIcon className="size-4" />
-              {file ? "Change image" : "Choose file"}
-            </Button>
-          </div>
-          {(preview || imageUrl) && (
-            <div className="relative mt-2 inline-block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview ?? imageUrl} alt="Search image" className="h-24 rounded-lg border bg-white object-contain" />
-              <button
-                type="button"
-                onClick={() => {
-                  setFile(null);
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const f = e.dataTransfer.files?.[0];
+                if (f && f.type.startsWith("image/")) {
+                  setFile(f);
                   setImageUrl("");
-                  if (fileRef.current) fileRef.current.value = "";
-                }}
-                className="absolute -right-2 -top-2 rounded-full bg-foreground p-1 text-background"
-                aria-label="Remove image"
-              >
-                <X className="size-3" />
-              </button>
+                }
+              }}
+              className={cn(
+                "flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-center transition-colors",
+                dragging ? "border-violet-500 bg-violet-50" : "hover:border-violet-300 hover:bg-violet-50/50"
+              )}
+            >
+              <div className="flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
+                <Upload className="size-5" />
+              </div>
+              <p className="text-sm font-medium">Drop a photo here or click to upload</p>
+              <p className="text-xs text-muted-foreground">JPEG, PNG, WebP or GIF, up to 5MB</p>
+            </button>
+          )}
+          {!file && (
+            <div className="flex items-center gap-2">
+              <ImageIcon className="size-4 shrink-0 text-muted-foreground" />
+              <Input
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://example.com/image.jpg"
+                className="flex-1"
+                aria-label="Or paste an image URL"
+              />
             </div>
           )}
         </div>
 
         {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="gap-2" disabled={loading}>
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
-          Search
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            {["comfy running shoes", "gift for a gamer", "something for the kitchen"].map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => setQuery(q)}
+                className="rounded-full border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+          <Button type="submit" size="lg" className="gap-2 bg-gradient-to-br from-violet-600 to-indigo-600 text-white hover:opacity-90" disabled={loading}>
+            {loading ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
+            Search
+          </Button>
+        </div>
       </form>
 
       {imageDescription && (
-        <p className="flex items-start gap-2 rounded-xl bg-muted/60 px-4 py-3 text-sm">
-          <Sparkles className="mt-0.5 size-4 shrink-0" />
+        <p className="flex items-start gap-2 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm">
+          <Sparkles className="mt-0.5 size-4 shrink-0 text-violet-600" />
           <span>
             <span className="font-medium">AI saw:</span> {imageDescription}
           </span>
@@ -176,12 +238,10 @@ function AISearchContent() {
       )}
 
       {results === null ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border bg-muted/30 p-12 text-center">
-          <Search className="size-8 text-muted-foreground" />
-          <p className="font-medium">Search above</p>
-          <p className="text-sm text-muted-foreground">Enter text and/or add an image, then click Search.</p>
-          <Button variant="outline" size="sm" className="mt-2" asChild>
-            <Link href="/">Browse all products</Link>
+        <div className="flex flex-col items-center gap-2 p-6 text-center">
+          <p className="text-sm text-muted-foreground">Results will appear here.</p>
+          <Button variant="link" size="sm" asChild>
+            <Link href="/">Or browse all products</Link>
           </Button>
         </div>
       ) : results.length === 0 ? (
@@ -189,7 +249,7 @@ function AISearchContent() {
           No matching products found.
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
           {results.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -206,6 +266,7 @@ export default function AISearchPage() {
       <Suspense>
         <AISearchContent />
       </Suspense>
+      <StoreFooter />
     </div>
   );
 }

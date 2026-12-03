@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Minus, Package, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { ArrowLeft, Lock, Minus, Package, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { StoreHeader } from "@/components/layout/store-header";
+import { StoreFooter } from "@/components/layout/store-footer";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
 import { formatPrice } from "@/lib/store/api";
@@ -13,32 +14,36 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-background">
       <StoreHeader />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold tracking-tight">Your cart</h1>
         <p className="text-sm text-muted-foreground">
           {totalCount} item{totalCount === 1 ? "" : "s"} in your cart
         </p>
 
         {items.length === 0 ? (
-          <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-dashed p-12 text-center">
-            <ShoppingCart className="size-10 text-muted-foreground" />
-            <p className="text-muted-foreground">Your cart is empty.</p>
+          <div className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-dashed p-16 text-center">
+            <div className="flex size-16 items-center justify-center rounded-full bg-muted">
+              <ShoppingCart className="size-7 text-muted-foreground" />
+            </div>
+            <p className="text-lg font-semibold">Your cart is empty</p>
+            <p className="text-sm text-muted-foreground">Find something you love, or ask the AI assistant for ideas.</p>
             <Button asChild>
               <Link href="/">Start shopping</Link>
             </Button>
           </div>
         ) : (
-          <>
-            <div className="mt-6 divide-y rounded-2xl border">
+          <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+            <div className="space-y-4">
+            <div className="divide-y rounded-2xl border">
               {items.map((item) => (
                 <div key={item.productId} className="flex items-center gap-4 p-4">
                   <Link
                     href={`/product/${item.productId}`}
-                    className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white"
+                    className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted/60 sm:size-24"
                   >
                     {item.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.imageUrl} alt="" className="size-full object-contain" />
+                      <img src={item.imageUrl} alt="" className="size-full object-contain p-1.5 mix-blend-multiply" />
                     ) : (
                       <Package className="size-8 text-muted-foreground" />
                     )}
@@ -86,20 +91,42 @@ export default function CartPage() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <Button variant="outline" asChild>
-                <Link href="/">Continue shopping</Link>
+              <Button variant="ghost" className="gap-1.5" asChild>
+                <Link href="/">
+                  <ArrowLeft className="size-4" /> Continue shopping
+                </Link>
               </Button>
-              <div className="flex items-center gap-4">
-                <p className="text-lg font-semibold">Subtotal: {formatPrice(subtotal)}</p>
-                <Button asChild>
-                  <Link href="/checkout">Proceed to checkout</Link>
-                </Button>
-              </div>
             </div>
-          </>
+
+            <aside className="space-y-4 rounded-2xl border bg-muted/30 p-5 lg:sticky lg:top-24">
+              <h2 className="font-semibold">Order summary</h2>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">
+                    Subtotal ({totalCount} item{totalCount === 1 ? "" : "s"})
+                  </dt>
+                  <dd>{formatPrice(subtotal)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">Shipping</dt>
+                  <dd className="font-medium text-emerald-600">Free</dd>
+                </div>
+                <div className="flex justify-between border-t pt-3 text-base font-semibold">
+                  <dt>Total</dt>
+                  <dd>{formatPrice(subtotal)}</dd>
+                </div>
+              </dl>
+              <Button size="lg" className="w-full" asChild>
+                <Link href="/checkout">Proceed to checkout</Link>
+              </Button>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                <Lock className="size-3" /> Secure payment with Stripe
+              </p>
+            </aside>
+          </div>
         )}
       </main>
+      <StoreFooter />
     </div>
   );
 }
