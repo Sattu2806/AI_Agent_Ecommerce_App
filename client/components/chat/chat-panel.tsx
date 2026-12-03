@@ -81,9 +81,9 @@ export function ChatPanel({
 
   return (
     <div className={cn("flex h-full flex-col bg-background", className)}>
-      <div className="flex items-center justify-between gap-3 border-b bg-gradient-to-r from-violet-50 to-indigo-50 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b bg-secondary/60 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
+          <div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <Sparkles className="size-4" />
             <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-500" />
           </div>
@@ -108,7 +108,7 @@ export function ChatPanel({
                 key={q}
                 type="button"
                 onClick={() => !loading && onSend(q)}
-                className="rounded-xl border bg-background px-3.5 py-2.5 text-left text-sm transition-colors hover:border-violet-300 hover:bg-violet-50"
+                className="rounded-xl border bg-background px-3.5 py-2.5 text-left text-sm transition-colors hover:border-primary/40 hover:bg-primary/5"
               >
                 {q}
               </button>
@@ -118,7 +118,7 @@ export function ChatPanel({
         {messages.map((m, i) => (
           <div key={i} className={cn("flex items-end gap-2", m.role === "user" ? "justify-end" : "justify-start")}>
             {m.role === "assistant" && (
-              <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
+              <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Sparkles className="size-3" />
               </div>
             )}
@@ -136,7 +136,7 @@ export function ChatPanel({
         ))}
         {loading && (
           <div className="flex items-end justify-start gap-2">
-            <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
+            <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Sparkles className="size-3" />
             </div>
             <div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-muted px-3.5 py-3">
@@ -187,7 +187,7 @@ export function ChatPanel({
         >
           {speakReplies ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
         </Button>
-        <Button type="submit" size="icon" className="size-10 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white hover:opacity-90" disabled={loading || !input.trim()} aria-label="Send">
+        <Button type="submit" size="icon" className="size-10 rounded-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading || !input.trim()} aria-label="Send">
           {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
         </Button>
       </form>

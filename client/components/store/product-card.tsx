@@ -14,7 +14,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-lg">
       <Link
         href={`/product/${product.id}`}
-        className="relative m-2 mb-0 block aspect-square overflow-hidden rounded-xl bg-gradient-to-b from-muted/40 to-muted/80"
+        className="relative m-2 mb-0 block aspect-square overflow-hidden rounded-xl bg-white"
       >
         <span className="absolute left-2 top-2 z-10 rounded-full bg-background/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground shadow-xs backdrop-blur">
           {product.category}
@@ -24,7 +24,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <img
             src={product.imageUrl}
             alt={product.title}
-            className="size-full object-contain p-5 mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+            className="size-full object-contain p-5 transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex size-full items-center justify-center">

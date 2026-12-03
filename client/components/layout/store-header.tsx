@@ -18,7 +18,7 @@ export function StoreHeader() {
           href="/"
           className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-90"
         >
-          <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm shadow-indigo-500/30">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/25">
             <Package className="size-5" />
           </div>
           <span className="hidden text-lg font-semibold tracking-tight min-[420px]:inline">
@@ -48,7 +48,7 @@ export function StoreHeader() {
           <Button
             variant="ghost"
             size="icon"
-            className="size-11 rounded-xl text-violet-600 hover:bg-violet-50 hover:text-violet-700"
+            className="size-11 rounded-xl text-primary hover:bg-secondary hover:text-primary"
             onClick={openChat}
             title="AI assistant"
             aria-label="Open chat with assistant"

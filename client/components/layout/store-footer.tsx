@@ -27,7 +27,7 @@ export function StoreFooter() {
       <div className="border-t">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-sm text-muted-foreground sm:flex-row sm:px-6">
           <div className="flex items-center gap-2">
-            <div className="flex size-6 items-center justify-center rounded-md bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
+            <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <Package className="size-3.5" />
             </div>
             <span>© {new Date().getFullYear()} AI Commerce Store</span>

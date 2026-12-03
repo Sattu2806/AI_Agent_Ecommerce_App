@@ -99,13 +99,13 @@ export function ProductDetailContent({ productId }: { productId: string }) {
 
       <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
         <div className="space-y-3 md:sticky md:top-24 md:self-start">
-          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-muted/40 to-muted/80">
+          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-white">
             {images[activeImage] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={images[activeImage]}
                 alt={product.title}
-                className="size-full object-contain p-8 mix-blend-multiply"
+                className="size-full object-contain p-8"
               />
             ) : (
               <Package className="size-16 text-muted-foreground" />
@@ -119,13 +119,13 @@ export function ProductDetailContent({ productId }: { productId: string }) {
                   type="button"
                   onClick={() => setActiveImage(i)}
                   className={cn(
-                    "size-20 shrink-0 overflow-hidden rounded-xl border-2 bg-muted/50 transition-all",
+                    "size-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition-all",
                     i === activeImage ? "border-foreground" : "border-transparent opacity-70 hover:opacity-100"
                   )}
                   aria-label={`Show image ${i + 1}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" className="size-full object-contain mix-blend-multiply" />
+                  <img src={src} alt="" className="size-full object-contain" />
                 </button>
               ))}
             </div>
@@ -209,9 +209,9 @@ export function ProductDetailContent({ productId }: { productId: string }) {
             <button
               type="button"
               onClick={openChat}
-              className="flex w-full items-center gap-3 rounded-xl bg-gradient-to-r from-violet-50 to-indigo-50 p-3 text-left transition-colors hover:from-violet-100 hover:to-indigo-100"
+              className="flex w-full items-center gap-3 rounded-xl bg-secondary/70 p-3 text-left transition-colors hover:bg-secondary"
             >
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <Sparkles className="size-4" />
               </div>
               <div className="min-w-0">
@@ -380,7 +380,7 @@ function ReviewsSection({
             <div key={r.id} className="space-y-2 rounded-2xl border p-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-500 text-xs font-semibold uppercase text-white">
+                  <div className="flex size-8 items-center justify-center rounded-full bg-secondary text-xs font-semibold uppercase text-secondary-foreground">
                     {r.reviewerName?.[0] ?? "?"}
                   </div>
                   <p className="text-sm font-medium">{r.reviewerName}</p>

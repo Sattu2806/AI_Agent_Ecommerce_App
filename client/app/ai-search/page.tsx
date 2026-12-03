@@ -71,7 +71,7 @@ function AISearchContent() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
       <div className="text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-100 to-indigo-100 px-3 py-1 text-xs font-medium text-violet-700">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary">
           <Sparkles className="size-3.5" /> Powered by AI vision + semantic search
         </span>
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">AI Search</h1>
@@ -183,10 +183,10 @@ function AISearchContent() {
               }}
               className={cn(
                 "flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-center transition-colors",
-                dragging ? "border-violet-500 bg-violet-50" : "hover:border-violet-300 hover:bg-violet-50/50"
+                dragging ? "border-primary bg-primary/5" : "hover:border-primary/40 hover:bg-primary/5"
               )}
             >
-              <div className="flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
+              <div className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Upload className="size-5" />
               </div>
               <p className="text-sm font-medium">Drop a photo here or click to upload</p>
@@ -221,7 +221,7 @@ function AISearchContent() {
               </button>
             ))}
           </div>
-          <Button type="submit" size="lg" className="gap-2 bg-gradient-to-br from-violet-600 to-indigo-600 text-white hover:opacity-90" disabled={loading}>
+          <Button type="submit" size="lg" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
             {loading ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
             Search
           </Button>
@@ -229,8 +229,8 @@ function AISearchContent() {
       </form>
 
       {imageDescription && (
-        <p className="flex items-start gap-2 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm">
-          <Sparkles className="mt-0.5 size-4 shrink-0 text-violet-600" />
+        <p className="flex items-start gap-2 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+          <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
           <span>
             <span className="font-medium">AI saw:</span> {imageDescription}
           </span>

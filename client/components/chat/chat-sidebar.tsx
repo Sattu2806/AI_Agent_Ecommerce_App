@@ -12,7 +12,7 @@ export function ChatSidebar() {
   return (
     <>
       {isOpen && (
-        <div className="fixed bottom-4 right-4 z-[60] flex h-[min(600px,calc(100vh-2rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border bg-background shadow-2xl shadow-indigo-500/10 animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-4 right-4 z-[60] flex h-[min(600px,calc(100vh-2rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border bg-background shadow-2xl shadow-stone-900/10 animate-in fade-in slide-in-from-bottom-4 duration-200">
           {mode === "store-setup" ? <StoreSetupChat onClose={close} /> : <AssistantChat onClose={close} />}
         </div>
       )}
@@ -20,7 +20,7 @@ export function ChatSidebar() {
         <button
           type="button"
           onClick={open}
-          className="fixed bottom-5 right-5 z-[60] flex h-12 items-center gap-2 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 px-4 text-white shadow-lg shadow-indigo-500/30 transition-transform hover:scale-105 sm:px-5"
+          className="fixed bottom-5 right-5 z-[60] flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:scale-105 sm:px-5"
           aria-label="Open store assistant"
           title="Store assistant"
         >

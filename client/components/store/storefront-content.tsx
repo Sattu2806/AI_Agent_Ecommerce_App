@@ -78,34 +78,27 @@ export function StorefrontContent() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-10 px-4 py-6 sm:px-6">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-violet-900 to-indigo-800 px-6 py-10 text-white sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-fuchsia-500/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-80 rounded-full bg-sky-400/20 blur-3xl" />
+      <section className="relative overflow-hidden rounded-3xl border bg-secondary px-6 py-10 sm:px-10 sm:py-14">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-primary/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-amber-500/15 blur-3xl" />
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-background/70 px-3 py-1 text-xs font-medium text-primary">
               <Sparkles className="size-3.5" /> AI-powered shopping
             </span>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="mt-4 text-4xl font-semibold leading-[1.1] sm:text-5xl">
               Find what you love,
               <br />
-              <span className="bg-gradient-to-r from-fuchsia-300 to-sky-300 bg-clip-text text-transparent">
-                just by asking.
-              </span>
+              <span className="italic text-primary">just by asking.</span>
             </h1>
-            <p className="mt-4 max-w-md text-sm text-white/75 sm:text-base">
+            <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
               Chat or talk with our AI assistant, search with a photo, and check out securely in seconds.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button size="lg" className="gap-2 bg-white text-indigo-950 hover:bg-white/90" onClick={openChat}>
+              <Button size="lg" className="gap-2" onClick={openChat}>
                 <Sparkles className="size-4" /> Ask the AI assistant
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="gap-2 border-white/30 bg-white/5 text-white hover:bg-white/15 hover:text-white"
-                asChild
-              >
+              <Button size="lg" variant="outline" className="gap-2 bg-background/70" asChild>
                 <Link href="/ai-search">
                   <ImageIcon className="size-4" /> Search by image
                 </Link>
@@ -118,16 +111,13 @@ export function StorefrontContent() {
               { icon: ImageIcon, title: "Visual search", text: "Upload a photo, find similar products" },
               { icon: Mic, title: "Voice", text: "Talk to the assistant, hear its answers" },
             ].map(({ icon: Icon, title, text }) => (
-              <div
-                key={title}
-                className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur"
-              >
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <div key={title} className="flex items-center gap-4 rounded-2xl border bg-background/80 p-4 shadow-xs">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Icon className="size-5" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold">{title}</p>
-                  <p className="text-xs text-white/70">{text}</p>
+                  <p className="text-xs text-muted-foreground">{text}</p>
                 </div>
               </div>
             ))}
@@ -140,7 +130,7 @@ export function StorefrontContent() {
           <div className="mb-4 flex items-end justify-between gap-2">
             <div>
               <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-                <TrendingUp className="size-5 text-violet-600" /> Trending now
+                <TrendingUp className="size-5 text-primary" /> Trending now
               </h2>
               <p className="text-sm text-muted-foreground">Based on reviews and sales</p>
             </div>

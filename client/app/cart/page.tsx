@@ -39,11 +39,11 @@ export default function CartPage() {
                 <div key={item.productId} className="flex items-center gap-4 p-4">
                   <Link
                     href={`/product/${item.productId}`}
-                    className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted/60 sm:size-24"
+                    className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white sm:size-24"
                   >
                     {item.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.imageUrl} alt="" className="size-full object-contain p-1.5 mix-blend-multiply" />
+                      <img src={item.imageUrl} alt="" className="size-full object-contain p-1.5" />
                     ) : (
                       <Package className="size-8 text-muted-foreground" />
                     )}
@@ -109,7 +109,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Shipping</dt>
-                  <dd className="font-medium text-emerald-600">Free</dd>
+                  <dd className="font-medium text-lime-700">Free</dd>
                 </div>
                 <div className="flex justify-between border-t pt-3 text-base font-semibold">
                   <dt>Total</dt>
