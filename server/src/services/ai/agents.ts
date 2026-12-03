@@ -3,7 +3,7 @@ import type {
   ChatCompletionTool,
 } from "openai/resources/chat/completions";
 import { prisma } from "../../config/db.js";
-import { getAzureClient, chatModel } from "./azure.js";
+import { chatCompletion } from "./llm.js";
 import { searchProducts, getCardsByIds } from "../catalog.js";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -150,7 +150,6 @@ export async function runStoreAssistant(params: {
   productId?: string;
   path?: string;
 }): Promise<{ reply: string; actions: AssistantAction[] }> {
-  const azure = getAzureClient();
   const actions: AssistantAction[] = [];
 
   let context = "";
@@ -169,8 +168,7 @@ export async function runStoreAssistant(params: {
   ];
 
   for (let step = 0; step < 6; step++) {
-    const res = await azure.chat.completions.create({
-      model: chatModel(),
+    const res = await chatCompletion({
       temperature: 0.4,
       messages: convo,
       tools: assistantTools,
@@ -319,7 +317,6 @@ export async function runStoreSetup(params: {
   draft: StoreDraft;
   isUpdate: boolean;
 }): Promise<{ reply: string; draft: StoreDraft; complete: boolean }> {
-  const azure = getAzureClient();
   const draft = { ...params.draft };
   let complete = false;
 
@@ -329,8 +326,7 @@ export async function runStoreSetup(params: {
   ];
 
   for (let step = 0; step < 4; step++) {
-    const res = await azure.chat.completions.create({
-      model: chatModel(),
+    const res = await chatCompletion({
       temperature: 0.3,
       messages: convo,
       tools: storeSetupTools,

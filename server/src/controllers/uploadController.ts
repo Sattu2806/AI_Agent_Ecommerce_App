@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
-import { cloudinary, isCloudinaryConfigured } from "../config/cloudinary.js";
-import { env } from "../config/env.js";
+import { saveImage } from "../services/storage.js";
 
 const ALLOWED_MIMES = new Set([
   "image/jpeg",
@@ -11,13 +10,6 @@ const ALLOWED_MIMES = new Set([
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export async function uploadImage(req: Request, res: Response) {
-  if (!isCloudinaryConfigured()) {
-    res.status(503).json({
-      error: "Image upload is not configured. Set CLOUDINARY_* env variables.",
-    });
-    return;
-  }
-
   const file = (req as Request & { file?: Express.Multer.File }).file;
   if (!file || !file.buffer) {
     res.status(400).json({ error: "No file uploaded. Use field name 'file'." });
@@ -38,28 +30,9 @@ export async function uploadImage(req: Request, res: Response) {
   }
 
   try {
-    const result = await new Promise<{ secure_url: string }>((resolve, reject) => {
-      cloudinary.uploader
-        .upload_stream(
-          {
-            resource_type: "image",
-            timeout: 120000, // 2 min – avoid 499 TimeoutError on slow connections
-            ...(env.cloudinaryUploadPreset
-              ? { upload_preset: env.cloudinaryUploadPreset }
-              : { folder: "products" }),
-          },
-          (err, uploadResult) => {
-            if (err) return reject(err);
-            if (!uploadResult?.secure_url) return reject(new Error("No URL returned"));
-            resolve({ secure_url: uploadResult.secure_url });
-          }
-        )
-        .end(file.buffer);
-    });
-
-    res.json({ url: result.secure_url });
+    res.json({ url: await saveImage(file.buffer, file.mimetype) });
   } catch (err) {
-    console.error("Cloudinary upload error:", err);
+    console.error("Image upload error:", err);
     res.status(500).json({ error: "Upload failed" });
   }
 }

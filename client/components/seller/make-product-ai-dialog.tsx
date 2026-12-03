@@ -12,7 +12,7 @@ type MakeProductAIDialogProps = {
   onResult: (result: GeneratedProduct) => void;
 };
 
-/** Upload a product photo (+ optional context) → AI title, description, category and 2 extra images. */
+/** Upload a product photo (+ optional context) → AI title, description, category and extra images. */
 export function MakeProductAIDialog({ open, onClose, onResult }: MakeProductAIDialogProps) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -92,7 +92,7 @@ export function MakeProductAIDialog({ open, onClose, onResult }: MakeProductAIDi
                 Make product with AI
               </h2>
               <p className="text-xs text-muted-foreground">
-                Upload an image and optional context. We&apos;ll generate title, description, and 2 more images.
+                Upload an image and optional context. We&apos;ll generate the title, description, and more product images.
               </p>
             </div>
           </div>
@@ -149,7 +149,7 @@ export function MakeProductAIDialog({ open, onClose, onResult }: MakeProductAIDi
           {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
           {loading && (
             <p className="text-xs text-muted-foreground">
-              Writing your listing and generating 2 extra images. This can take up to a minute…
+              Writing your listing and generating more product images. This can take up to a minute…
             </p>
           )}
           <div className="flex gap-2">

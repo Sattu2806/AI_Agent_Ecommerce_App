@@ -9,6 +9,7 @@ import productRoutes from "./routes/productRoutes.js"
 import aiRoutes from "./routes/aiRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import { stripeWebhook } from "./controllers/orderController.js";
+import { UPLOADS_DIR } from "./services/storage.js";
 
 const app = express()
 
@@ -44,6 +45,9 @@ app.get("/health", async (_req: Request, res: Response) => {
     database: db,
   });
 });
+
+// Images saved locally when Cloudinary isn't configured
+app.use("/uploads", express.static(UPLOADS_DIR, { maxAge: "7d" }))
 
 app.use("/api/auth",authRoutes)
 app.use("/api/seller",sellerRoutes)

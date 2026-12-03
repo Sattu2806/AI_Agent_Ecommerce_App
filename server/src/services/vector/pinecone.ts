@@ -1,6 +1,6 @@
 import { Pinecone, type Index } from "@pinecone-database/pinecone";
 import { env } from "../../config/env.js";
-import { embedText, isEmbeddingConfigured, analyzeImageWithVision } from "../ai/azure.js";
+import { embedText, isEmbeddingConfigured, analyzeImageWithVision } from "../ai/llm.js";
 
 type ProductMetadata = {
   title: string;
@@ -143,6 +143,24 @@ export function reindexProductInBackground(p: IndexableProduct): void {
   );
 }
 
+/** Every record id in the index (used by `npm run reindex` to remove stale vectors). */
+export async function listAllVectorIds(): Promise<string[]> {
+  const ids: string[] = [];
+  let paginationToken: string | undefined;
+  do {
+    const page = await getIndex().listPaginated({ limit: 100, paginationToken });
+    for (const v of page.vectors ?? []) if (v.id) ids.push(v.id);
+    paginationToken = page.pagination?.next;
+  } while (paginationToken);
+  return ids;
+}
+
+export async function deleteVectors(ids: string[]): Promise<void> {
+  for (let i = 0; i < ids.length; i += 1000) {
+    await getIndex().deleteMany({ ids: ids.slice(i, i + 1000) });
+  }
+}
+
 export type VectorMatch = { id: string; score: number };
 
 /** Semantic search: returns product ids ranked by similarity. */
@@ -160,5 +178,6 @@ export async function searchProductVectors(
     includeMetadata: false,
     ...(Object.keys(filter).length ? { filter } : {}),
   });
-  return (res.matches ?? []).map((m) => ({ id: m.id, score: m.score ?? 0 }));
+  // Older indexes used "product-<id>" record ids; accept both.
+  return (res.matches ?? []).map((m) => ({ id: m.id.replace(/^product-/, ""), score: m.score ?? 0 }));
 }

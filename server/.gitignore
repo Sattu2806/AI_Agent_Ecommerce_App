@@ -3,3 +3,9 @@ node_modules
 .env
 
 /src/generated/prisma
+
+# Images saved locally when Cloudinary isn't configured
+/uploads
+# Demo images for IMAGE_GENERATION=mock (add your own, see mock-images/README.md)
+/mock-images/*
+!/mock-images/README.md

@@ -193,11 +193,12 @@ export async function searchProducts(
   if (isVectorSearchConfigured()) {
     try {
       const matches = await searchProductVectors(query, {
-        topK: limit,
+        topK: limit * 2, // over-fetch: records of deleted products are dropped below
         category: opts.category,
         maxPrice: opts.maxPrice,
       });
-      return { results: await getCardsByIds(matches.map((m) => m.id)), mode: "semantic" };
+      const cards = await getCardsByIds(matches.map((m) => m.id));
+      return { results: cards.slice(0, limit), mode: "semantic" };
     } catch (err) {
       console.error("[Search] Vector search failed, falling back to keyword:", err);
     }

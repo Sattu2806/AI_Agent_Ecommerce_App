@@ -5,7 +5,7 @@ Full-stack e‑commerce store with an AI shopping assistant, AI search (text + i
 ## Structure
 
 - **`client/`** – Next.js 16 frontend (React 19, Tailwind, shadcn/ui)
-- **`server/`** – Express API (TypeScript, Prisma, Neon/Postgres), Azure OpenAI, Pinecone, Stripe, Cloudinary
+- **`server/`** – Express API (TypeScript, Prisma, Neon/Postgres), Gemini or Azure OpenAI, Pinecone, Stripe, Cloudinary
 
 ## Features
 
@@ -16,7 +16,7 @@ Full-stack e‑commerce store with an AI shopping assistant, AI search (text + i
 - **AI search** (`/ai-search`) – Search by text and/or an image; the image is described by the vision model and matched with vector search
 - **Store assistant** – Chat on every page (RAG over products + reviews). It links products, can open pages ("navigate me to the first listing") and add items to the cart. Voice input and spoken replies use the browser's Web Speech API.
 - **Store setup with AI** – Sellers create or update their store by chatting (type or talk), then click "Save my store"
-- **Make product with AI** – Upload a product photo; AI writes the title, description and category and generates 2 more product images
+- **Make product with AI** – Upload a product photo; AI writes the title, description, category and price, and adds 3-5 more product images (demo images from `server/mock-images`, or real generation with Azure)
 - **Sellers** – Dashboard, products, orders and status updates
 
 ## Quick start
@@ -45,14 +45,18 @@ Full-stack e‑commerce store with an AI shopping assistant, AI search (text + i
 
    App: [http://localhost:3000](http://localhost:3000)
 
-3. **AI search index** – after adding the Azure OpenAI + Pinecone keys, index your existing products once:
+3. **AI search index** – after adding the Gemini (or Azure) + Pinecone keys, index your existing products once:
 
    ```bash
    cd server
    npm run reindex
    ```
 
-   New and edited products are indexed automatically.
+   New and edited products are indexed automatically. Add `-- --prune` to also delete
+   vectors that don't belong to a current product (e.g. ones from an older version of the app).
+
+4. **Demo images** (optional) – put 3-5 images per product in `server/mock-images/<name>/`
+   for "Make product with AI". See [`server/mock-images/README.md`](server/mock-images/README.md).
 
 ## Environment
 
@@ -62,10 +66,11 @@ See [`server/.env.example`](server/.env.example) for every variable. Only `DATAB
 |------|----------|
 | `DATABASE_URL` | Everything (Neon or any Postgres) |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in |
-| `CLOUDINARY_*` | Image uploads, saving AI-generated images |
-| `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_CHAT_DEPLOYMENT` | Store assistant, store setup with AI, image search, make product with AI |
-| `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` + `PINECONE_API_KEY` | Semantic search (keyword search is used until these are set) |
-| `AZURE_OPENAI_IMAGE_DEPLOYMENT` | The 2 extra AI images in "Make product with AI" |
+| `CLOUDINARY_*` | Image hosting (without it, images are saved in `server/uploads`) |
+| `GEMINI_API_KEY` (free tier) | Store assistant, store setup with AI, image search, make product with AI |
+| `PINECONE_API_KEY` + `PINECONE_INDEX` | Semantic search (keyword search is used until set). Embeddings use `gemini-embedding-001` at 1536 dimensions. |
+| `IMAGE_GENERATION=mock` | Extra images in "Make product with AI" come from `server/mock-images` |
+| `AI_PROVIDER=azure` + `AZURE_OPENAI_*` | Use Azure OpenAI instead of Gemini (`IMAGE_GENERATION=ai` for real image generation) |
 | `STRIPE_SECRET_KEY` | Checkout and refunds (use a `sk_test_` key) |
 | `STRIPE_WEBHOOK_SECRET` | Optional: verified webhooks. The success page also confirms payments without it. |
 
@@ -84,7 +89,7 @@ Test card: `4242 4242 4242 4242`, any future date, any CVC.
 | `server/`| `npm run dev`    | API with tsx watch                   |
 | `server/`| `npm run build`  | Compile TypeScript                   |
 | `server/`| `npm start`      | Run compiled `dist/`                 |
-| `server/`| `npm run reindex`| Create the Pinecone index and index all products |
+| `server/`| `npm run reindex`| Create the Pinecone index and index all products (`-- --prune` removes stale vectors) |
 | `client/`| `npm run dev`    | Next.js dev server                   |
 | `client/`| `npm run build`  | Next.js production build             |
 | `client/`| `npm start`      | Next.js production server            |

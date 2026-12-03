@@ -2,12 +2,16 @@ import { Request, Response } from "express";
 import { prisma } from "../config/db.js";
 import type { JwtPayload } from "../middleware/authMiddleware.js";
 import {
+  aiErrorMessage,
   analyzeImageWithVision,
   generateProductInfoFromImage,
   generateProductImage,
-  isAzureConfigured,
+  isAIConfigured,
   isImageGenConfigured,
-} from "../services/ai/azure.js";
+  providerName,
+} from "../services/ai/llm.js";
+import { getMockProductImages } from "../services/ai/mockImages.js";
+import { env } from "../config/env.js";
 import {
   runStoreAssistant,
   runStoreSetup,
@@ -15,7 +19,7 @@ import {
   sanitizeDraft,
 } from "../services/ai/agents.js";
 import { searchProducts } from "../services/catalog.js";
-import { isCloudinaryConfigured, uploadBufferToCloudinary } from "../config/cloudinary.js";
+import { saveImage } from "../services/storage.js";
 
 type AuthRequest = Request & { user?: JwtPayload; file?: Express.Multer.File };
 
@@ -24,20 +28,12 @@ const ALLOWED_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/g
 function notConfigured(res: Response) {
   res.status(503).json({
     error:
-      "AI is not configured. Set AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY and AZURE_OPENAI_CHAT_DEPLOYMENT in server/.env.",
+      "AI is not configured. Set GEMINI_API_KEY (or the AZURE_OPENAI_* keys) in server/.env.",
   });
 }
 
 function fileToDataUrl(file: Express.Multer.File): string {
   return `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
-}
-
-function aiErrorMessage(err: unknown): string {
-  const e = err as { status?: number; message?: string };
-  if (e?.status === 401) return "Azure OpenAI rejected the API key.";
-  if (e?.status === 404) return "Azure OpenAI deployment not found. Check your deployment names.";
-  if (e?.status === 429) return "AI rate limit reached. Please try again in a moment.";
-  return "AI request failed. Please try again.";
 }
 
 /**
@@ -63,8 +59,8 @@ export async function aiSearch(req: AuthRequest, res: Response) {
 
   let imageDescription: string | null = null;
   if (file || imageUrl) {
-    if (!isAzureConfigured()) {
-      res.status(503).json({ error: "Image search needs Azure OpenAI configured on the server." });
+    if (!isAIConfigured()) {
+      res.status(503).json({ error: "Image search needs an AI provider configured on the server." });
       return;
     }
     try {
@@ -88,7 +84,7 @@ export async function aiSearch(req: AuthRequest, res: Response) {
 
 /** POST /api/ai/chat  { messages, productId?, path? }  — store assistant agent */
 export async function assistantChat(req: AuthRequest, res: Response) {
-  if (!isAzureConfigured()) return notConfigured(res);
+  if (!isAIConfigured()) return notConfigured(res);
   const body = req.body as { messages?: unknown; productId?: string; path?: string };
   const messages = sanitizeMessages(body.messages);
   if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
@@ -114,7 +110,7 @@ export async function storeSetupChat(req: AuthRequest, res: Response) {
     res.status(401).json({ error: "Not authenticated" });
     return;
   }
-  if (!isAzureConfigured()) return notConfigured(res);
+  if (!isAIConfigured()) return notConfigured(res);
   const body = req.body as { messages?: unknown; draft?: unknown };
   const messages = sanitizeMessages(body.messages);
   if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
@@ -140,15 +136,15 @@ export async function storeSetupChat(req: AuthRequest, res: Response) {
 
 /**
  * POST /api/ai/generate-product  (multipart: file, context?)  — seller only
- * Returns a generated title, description, category and up to 3 image URLs
- * (the uploaded photo + 2 AI-generated shots).
+ * Returns a generated title, description, category and image URLs
+ * (the uploaded photo + extra shots: AI-generated or demo images, see IMAGE_GENERATION).
  */
 export async function generateProduct(req: AuthRequest, res: Response) {
   if (!req.user) {
     res.status(401).json({ error: "Not authenticated" });
     return;
   }
-  if (!isAzureConfigured()) return notConfigured(res);
+  if (!isAIConfigured()) return notConfigured(res);
 
   const seller = await prisma.seller.findUnique({
     where: { userId: req.user.userId },
@@ -171,34 +167,40 @@ export async function generateProduct(req: AuthRequest, res: Response) {
   const context = typeof req.body?.context === "string" ? req.body.context.slice(0, 1000) : "";
   const warnings: string[] = [];
 
-  // 1. Upload the original photo so the product has a real image URL.
+  // 1. Save the original photo so the product has a real image URL.
   let originalUrl: string | null = null;
-  if (isCloudinaryConfigured()) {
-    try {
-      originalUrl = await uploadBufferToCloudinary(file.buffer);
-    } catch (err) {
-      console.error("[AI product] Upload failed:", err);
-      warnings.push("Couldn't upload the original image.");
-    }
-  } else {
-    warnings.push("Cloudinary isn't configured, so images can't be saved.");
+  try {
+    originalUrl = await saveImage(file.buffer, file.mimetype);
+  } catch (err) {
+    console.error("[AI product] Upload failed:", err);
+    warnings.push("Couldn't save the original image.");
   }
 
   // 2. Generate title / description / category from the photo.
   let info;
   try {
-    info = await generateProductInfoFromImage(originalUrl ?? fileToDataUrl(file), context);
+    info = await generateProductInfoFromImage(fileToDataUrl(file), context);
   } catch (err) {
     console.error("[AI product] Generation failed:", err);
     res.status(502).json({ error: aiErrorMessage(err) });
     return;
   }
 
-  // 3. Generate 2 more product shots (needs an image deployment + Cloudinary).
+  // 3. More product images.
   const imageUrls: string[] = originalUrl ? [originalUrl] : [];
-  if (!isImageGenConfigured()) {
-    warnings.push("Set AZURE_OPENAI_IMAGE_DEPLOYMENT to also generate 2 extra product images.");
-  } else if (isCloudinaryConfigured()) {
+  if (env.imageGeneration === "mock") {
+    try {
+      const { urls, folder } = await getMockProductImages({
+        uploadedName: file.originalname ?? "",
+        title: info.title,
+      });
+      imageUrls.push(...urls);
+      if (!folder) warnings.push("No demo images found. Add some to server/mock-images/default/.");
+    } catch (err) {
+      console.error("[AI product] Demo images failed:", err);
+      warnings.push("Couldn't load the extra images.");
+    }
+  } else if (env.imageGeneration === "ai" && isImageGenConfigured()) {
     const prompts = [
       `Professional e-commerce product photo of ${info.title}, shown from a different angle (side or three-quarter view), on a clean white studio background, soft lighting, high detail. Keep the exact same product, colors and design.`,
       `Lifestyle photo of ${info.title} in use in a natural, realistic setting, soft natural light, shallow depth of field. Keep the exact same product, colors and design.`,
@@ -209,7 +211,7 @@ export async function generateProduct(req: AuthRequest, res: Response) {
           prompt,
           referenceImage: { buffer: file.buffer, mimeType: file.mimetype },
         });
-        return uploadBufferToCloudinary(png);
+        return saveImage(png, "image/png");
       })
     );
     for (const r of results) {
@@ -234,7 +236,9 @@ export async function generateProduct(req: AuthRequest, res: Response) {
 /** GET /api/ai/status — which AI features are configured (used by the UI). */
 export function aiStatus(_req: Request, res: Response) {
   res.json({
-    chat: isAzureConfigured(),
-    imageGeneration: isImageGenConfigured(),
+    provider: providerName(),
+    chat: isAIConfigured(),
+    imageGeneration:
+      env.imageGeneration === "mock" || (env.imageGeneration === "ai" && isImageGenConfigured()),
   });
 }
